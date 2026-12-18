@@ -51,5 +51,5 @@ for n in range(5): #0-4
     # 梯度更新
     new_r = x + b - y
     new_loss=(new_r * new_r).mean()
-    print(f'第{n+1}次更新，梯度是{b}')
+    print(f'第{n+1}次更新，最新参数是{b}')
     print(f'第{n + 1}次更新，损失函数为：{new_loss}')
