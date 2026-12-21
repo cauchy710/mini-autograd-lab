@@ -6,6 +6,9 @@ class Tensor:
         self.op = op
         self.parents = parents
         self.grad=0.0
+
+        self._backward=lambda:None #后向传播函数
+
         # 最终损失对于当前节点的导数
 
     # 我们给Tensor 类中规定加法的含义
@@ -23,7 +26,14 @@ def add(a,b):
         op='+',
         parents=(a,b)
     )
+
+    def _backward():
+        a.grad+=result.grad
+        b.grad=+result.grad
+        pass
+    result._backward= _backward
     return result
+
 def mul(a,b):
     data=a.data*b.data
     result=Tensor(
@@ -31,5 +41,12 @@ def mul(a,b):
         op='*',
         parents=(a,b)
     )
+    #12.21新增
+    def _backward():
+        a.grad+=result.grad*b.data
+        b.grad+=result.grad*a.data  #这里和公式是一样的
+
+    # 保存规则
+    result._backward= _backward
     return result
 
