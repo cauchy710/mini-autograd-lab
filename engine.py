@@ -8,7 +8,7 @@ class Tensor:
         # 记录计算图信息
         self.op = op
         self.parents = parents
-        self.grad=0.0
+        self.grad = np.zeros_like(self.data)
 
         self._backward=lambda:None #后向传播函数
 
@@ -19,6 +19,10 @@ class Tensor:
         return add(self,other)
     def __mul__(self, other):
         return mul(self,other)
+    def sum(self):
+        return tensor_sum(self)
+    def mean(self):
+        return tensor_mean(self)
 
     def backward(self):
         # 目前反向传播还无法处理多元函数，
@@ -85,3 +89,33 @@ def mul(a,b):
     result._backward= _backward
     return result
 
+def tensor_sum(x):
+    # 前向传播
+    data=x.data.sum()
+    # 建立计算图节点
+    result =Tensor(
+        data,
+        op='sum',
+        parents=(x,)
+        # 单元组需要加','
+    )
+    # 局部反向传播
+    def _backward():
+        x.grad+=result.grad*np.ones_like(x.data)
+        # 这里注意 x是前向传播的顺序， result 是反向传播的顺序
+
+    result._backward = _backward
+        # 将局部反向求导节点绑定到求导节点
+    return result  # 漏写
+def tensor_mean(x):
+    data=x.data.mean()
+    result =Tensor(
+        data,
+        op='mean',
+        parents=(x,)
+    )
+    N=x.data.size # x本身是Tensor 对象，没有size,但是np有
+    def _backward():
+        x.grad+=result.grad*np.ones_like(x.data)/N
+    result._backward= _backward
+    return result

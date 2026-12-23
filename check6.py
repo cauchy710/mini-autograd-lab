@@ -47,4 +47,25 @@ L.backward()
 
 assert a.grad == 36.0
 
-print("Scalar backward Test passed!")
+print("Scalar backward Test passed!\n")
+
+# 测试数组的前向传播
+
+a = Tensor([[1., 2.],
+            [3., 4.]])
+
+b = Tensor([[2., 3.],
+            [4., 5.]])
+
+c = a * b + a
+
+print(c.data)
+print(c.grad)
+
+assert c.data.shape == (2, 2)
+
+np.testing.assert_allclose(
+    c.data,
+    [[3., 8.],
+     [15., 24.]]
+)
