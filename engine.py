@@ -17,6 +17,36 @@ class Tensor:
     def __mul__(self, other):
         return mul(self,other)
 
+    def backward(self):
+
+        # 第一部分：构造拓扑排序
+        seen = set()
+        order = []
+
+        def visit(t):
+
+            if id(t) in seen:
+                return
+
+            seen.add(id(t))
+
+            for parent in t.parents:
+                visit(parent)
+
+            order.append(t)
+
+        visit(self)
+
+        # 第二部分：清空已有梯度
+        for t in order:
+            t.grad = 0.0
+
+        # 第三部分：初始化最终节点梯度
+        self.grad = 1.0
+
+        # 第四部分：按照逆拓扑序反向传播
+        for t in reversed(order):
+            t._backward()
 
 #为什么要在类的外部定义：因为要引用类
 def add(a,b):
@@ -29,7 +59,7 @@ def add(a,b):
 
     def _backward():
         a.grad+=result.grad
-        b.grad=+result.grad
+        b.grad+=result.grad
         pass
     result._backward= _backward
     return result
