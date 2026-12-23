@@ -1,8 +1,11 @@
 # 自动微分的核心代码
+import numpy as np
 
 class Tensor:
     def __init__(self, data,op='',parents=()):
-        self.data = data
+        # 统一数据类型
+        self.data = np.asarray(data,dtype=np.float64)
+        # 记录计算图信息
         self.op = op
         self.parents = parents
         self.grad=0.0
@@ -18,7 +21,9 @@ class Tensor:
         return mul(self,other)
 
     def backward(self):
-
+        # 目前反向传播还无法处理多元函数，
+        if self.data.shape != ():
+            raise ValueError("backward requires a scalar output")
         # 第一部分：构造拓扑排序
         seen = set()
         order = []
@@ -39,10 +44,10 @@ class Tensor:
 
         # 第二部分：清空已有梯度
         for t in order:
-            t.grad = 0.0
+          t.grad=np.zeros_like(t.data)
 
         # 第三部分：初始化最终节点梯度
-        self.grad = 1.0
+        self.grad = np.ones_like(self.data)
 
         # 第四部分：按照逆拓扑序反向传播
         for t in reversed(order):
