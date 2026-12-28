@@ -5,4 +5,5 @@ __pycache__/
 data/
 out/
 *.npz
+!results/best_model.npz
 .env
