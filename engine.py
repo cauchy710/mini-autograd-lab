@@ -23,6 +23,9 @@ class Tensor:
         return tensor_sum(self)
     def mean(self):
         return tensor_mean(self)
+    def tanh(self):
+        return tensor_tanh(self)
+
 
     def backward(self):
         # 目前反向传播还无法处理多元函数，
@@ -67,8 +70,9 @@ def add(a,b):
     )
 
     def _backward():
-        a.grad+=result.grad
-        b.grad+=result.grad
+
+        a.grad += sum_to(result.grad, a.data.shape)
+        b.grad += sum_to(result.grad, b.data.shape)
         pass
     result._backward= _backward
     return result
@@ -82,9 +86,13 @@ def mul(a,b):
     )
     #12.21新增
     def _backward():
-        a.grad+=result.grad*b.data
-        b.grad+=result.grad*a.data  #这里和公式是一样的
+        a.grad += sum_to(
+            result.grad * b.data, a.data.shape
+        )
 
+        b.grad += sum_to(
+            result.grad * a.data, b.data.shape
+        )
     # 保存规则
     result._backward= _backward
     return result
@@ -119,3 +127,34 @@ def tensor_mean(x):
         x.grad+=result.grad*np.ones_like(x.data)/N
     result._backward= _backward
     return result
+
+def tensor_tanh(x):
+    data=np.tanh(x.data)
+    result =Tensor(
+        data,
+        op='tanh',
+        parents=(x,)
+    )
+    def _backward():
+        x.grad+=result.grad *(1-result.data**2)
+
+
+    result._backward=_backward
+    return result
+
+# 广播机制
+
+def sum_to(g,shape):
+    # 消除多出来的左侧维度,删除轴
+    while g.ndim> len(shape):
+    # g,ndim 表示当前梯度的维数
+    # len(shape) 表示目标梯度的维数
+        g=g.sum(axis=0)
+    
+    for axis,size in enumerate(shape):
+        if size == 1 and g.shape[axis] !=1:
+            g=g.sum(axis=axis,keepdims=True)
+    return g
+
+
+
