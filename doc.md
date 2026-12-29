@@ -1270,7 +1270,7 @@ $$
 数据查询
 --
 
-打开 `data/08_autodiff/`（[数据目录说明](README.md#数据和复现命令)），每组数据都分成两个文件。以训练集为例，`train_input.npz` 存放 `ids` 和 `X`，`train_targets.npz` 存放 `ids` 和 `y`。按 ID 对齐后，前两行如下。
+打开 `data/08_autodiff/`（[数据目录](data/08_autodiff/)），每组数据都分成两个文件。以训练集为例，`train_input.npz` 存放 `ids` 和 `X`，`train_targets.npz` 存放 `ids` 和 `y`。按 ID 对齐后，前两行如下。
 
 | ID | $x_1$ | $x_2$ | $x_3$ | $y$ |
 |---:|---:|---:|---:|---:|
