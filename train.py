@@ -4,7 +4,7 @@ import numpy as np
 
 from engine import Tensor
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent  # 得到当前文件所在文件夹
 DATA = ROOT / "data" / "08_autodiff"
 if not DATA.is_dir():
     DATA = ROOT / "data" / "data" / "08_autodiff"
@@ -14,12 +14,16 @@ SEED = 2404
 
 def load_split(split):
     n = {"train": 360, "dev": 120, "test": 120}[split]
-    with np.load(DATA / f"{split}_input.npz") as inputs, np.load(
-        DATA / f"{split}_targets.npz"
-    ) as targets:
+    # 确定样本量
+    with (
+        np.load(DATA / f"{split}_input.npz") as inputs,
+        np.load(DATA / f"{split}_targets.npz") as targets,
+    ):
         ids = inputs["ids"]
         if ids.shape != (n,) or not np.array_equal(ids, targets["ids"]):
             raise ValueError(f"{split}: input and target IDs do not match")
+        # 确定标签和输入 ID 一致。
+
         X, y = inputs["X"], targets["y"]
     if X.shape != (n, 3) or y.shape != (n, 1):
         raise ValueError(f"{split}: invalid shapes {X.shape}, {y.shape}")
@@ -27,9 +31,13 @@ def load_split(split):
 
 
 def init_params():
-    rng = np.random.default_rng(SEED)
-    return (Tensor(rng.normal(0, 0.3, (3, 8))), Tensor(np.zeros((1, 8))),
-            Tensor(rng.normal(0, 0.3, (8, 1))), Tensor(np.zeros((1, 1))))
+    rng = np.random.default_rng(SEED)  # 随机数生成器对象
+    return (
+        Tensor(rng.normal(0, 0.3, (3, 8))),
+        Tensor(np.zeros((1, 8))),
+        Tensor(rng.normal(0, 0.3, (8, 1))),
+        Tensor(np.zeros((1, 1))),
+    )
 
 
 def loss_fn(X, y, W, b, V, c):
@@ -48,16 +56,17 @@ def train(train_data, dev_data, lr, steps):
     params = init_params()
     history = []
     best_dev = np.inf
+    # 到目前为止最小的验证集损失。
     for step in range(steps + 1):
         # 两个损失都对应第 step 次更新后的同一组参数。
         loss = loss_fn(*train_data, *params)
         values = [p.data for p in params]
-        dev = mse(*dev_data, *values)
+        dev = mse(*dev_data, *values)  # 当前参数下验证集上的损失。
         history.append((step, loss.data.item(), dev))
         if dev < best_dev:
             best_dev = dev
             best_step = step
-            best = [x.copy() for x in values]
+            best = [x.copy() for x in values]  # 复制数组，避免后续更新改变最佳参数。
         if step < steps:
             loss.backward()
             for p in params:
@@ -67,16 +76,29 @@ def train(train_data, dev_data, lr, steps):
 
 def save_curve(history, step):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    np.savetxt(RESULTS / "loss.csv", history, delimiter=",", header="step,train_mse,dev_mse",
-               comments="", fmt=("%d", "%.12g", "%.12g"))
+    np.savetxt(
+        RESULTS / "loss.csv",
+        history,
+        delimiter=",",
+        header="step,train_mse,dev_mse",
+        comments="",
+        fmt=("%d", "%.12g", "%.12g"),
+    )
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
     ax.semilogy(history[:, 0], history[:, 1], label="Train")
     ax.semilogy(history[:, 0], history[:, 2], label="Dev", linestyle="--")
-    ax.scatter(step, history[step, 2], color="black", label=f"Best dev (step {step})", zorder=3)
-    ax.set(xlabel="Full-batch updates", ylabel="MSE (log scale)", title="Two-layer regression")
+    ax.scatter(
+        step, history[step, 2], color="black", label=f"Best dev (step {step})", zorder=3
+    )
+    ax.set(
+        xlabel="Full-batch updates",
+        ylabel="MSE (log scale)",
+        title="Two-layer regression",
+    )
     ax.grid(alpha=0.2)
     ax.legend()
     fig.savefig(RESULTS / "loss.png", dpi=150)
