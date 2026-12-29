@@ -66,7 +66,7 @@ print(f"L={L.data:g}, a.grad={a.grad:g}")  # L=20, a.grad=36
 ├── examples/             五个独立示例
 ├── assets/images/        教程插图目录（预留）
 ├── results/              梯度、损失、曲线和模型
-└── data/                 本地课程数据，Git 忽略
+└── data/08_autodiff/     第 08 题合成数据
 ```
 
 ## 教学示例
@@ -115,7 +115,7 @@ print(f"L={L.data:g}, a.grad={a.grad:g}")  # L=20, a.grad=36
 | 验证集（开发集）`dev` | 120 | 选择学习率和最佳步数 |
 | 测试集 `test` | 120 | 模型冻结后计算 RMSE |
 
-课程原始数据暂未随仓库分发。请从课程资料包中仅取出 `08_autodiff` 目录，放在仓库根目录的 `data/` 下。
+仓库已包含 [第 08 题数据](data/08_autodiff/)，克隆后无需另行下载。
 
 ```text
 data/08_autodiff/
@@ -131,7 +131,7 @@ data/08_autodiff/
 
 每组 `*_input.npz` 保存特征 `X` 和样本编号 `ids`，对应的 `*_targets.npz` 保存标签 `y` 和 `ids`。读取时逐项核对编号，并检查形状为 `(N, 3)` 和 `(N, 1)`。`operator_case.npz` 保存批次矩阵乘法的输入 `A`、`B` 和上游梯度 `G`。`meta.json` 记录数据种子、噪声标准差和各组样本数。
 
-安装依赖并放好数据后，在根目录运行完整实验。
+安装依赖后，在根目录运行完整实验。
 
 ```sh
 python checks.py
