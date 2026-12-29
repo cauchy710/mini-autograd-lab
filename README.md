@@ -1,4 +1,4 @@
-# MiniAutograd：从计算图到神经网络——基于 NumPy 的自动微分引擎设计与实现
+# MiniAutograd——基于 NumPy 的自动微分引擎设计与实现
 
 用 NumPy 从零实现 **PyTorch 风格的反向传播**，并用它训练一个 **3 → 8 → 1 的两层神经网络**。前向运算自动构建计算图，调用一次 `loss.backward()` 即可得到全部 41 个参数的梯度，无需安装 PyTorch。
 
