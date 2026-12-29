@@ -51,12 +51,46 @@ for p in (W, b, V, c):
 | `python checks.py` | 用解析公式和中心差分检验梯度，生成[误差表](results/gradients.csv) |
 | `python train.py` | 训练并选模，保存[最佳参数](results/best_model.npz)、[损失记录](results/loss.csv)和[训练曲线](results/loss.png) |
 
-## 从示例读懂反向传播
+## 项目目录
 
-先运行 `python -m examples.manual_backward`，再对照下面的实现，观察手算的每一步如何交给引擎完成。
+建议先读 **[doc.md](doc.md)**，再对照 **[engine.py](engine.py)** 理解梯度如何回传，最后看 **[train.py](train.py)** 如何用梯度更新网络参数。
 
-[手动累加梯度](examples/manual_backward.py) → [调用局部反传函数](examples/local_backward.py) → [按拓扑顺序遍历计算图](examples/topological_sort.py)
+| 核心文件 | 内容 |
+|---|---|
+| **[doc.md](doc.md)** | 完整教程，从手算梯度、计算图和广播推导到两层网络训练。 |
+| **[engine.py](engine.py)** | 实现 Tensor 和六种算子，按逆拓扑顺序累加梯度，并将广播后的梯度还原到输入形状。 |
+| **[train.py](train.py)** | 读取数据，训练两层网络，按验证误差选择最佳参数，保存模型并计算测试 RMSE。 |
+| [checks.py](checks.py) | 检查共享节点和批量矩阵乘法，用中心差分核对网络参数梯度。 |
+| [GPT辅助实现.md](GPT辅助实现.md) | 记录开发过程中 AI 参与的环节。 |
+| [requirements.txt](requirements.txt) | 列出复现实验所需的依赖及版本。 |
+| [.gitignore](.gitignore) | 指定 Git 忽略的本地文件。 |
 
-另有两个独立示例可查看 [Tensor 的内部结构](examples/tensor_basics.py) 和[单参数梯度下降](examples/demo.py)。
+### 教学示例
+
+在根目录用 `python -m examples.manual_backward` 运行手动反传示例。替换最后的模块名即可运行其他示例。
+
+| 文件 | 演示内容 |
+|---|---|
+| [demo.py](examples/demo.py) | 手算偏置梯度，观察参数更新后损失如何变化。 |
+| [tensor_basics.py](examples/tensor_basics.py) | 查看 Tensor 的数值、运算符和父节点。 |
+| [manual_backward.py](examples/manual_backward.py) | 手动累加同一变量沿不同路径收到的梯度。 |
+| [local_backward.py](examples/local_backward.py) | 逐个调用算子的局部反传函数，复现手算过程。 |
+| [topological_sort.py](examples/topological_sort.py) | 遍历共享节点，确定反向传播的执行顺序。 |
+| [`__init__.py`](examples/__init__.py) | 将示例目录标记为 Python 包。 |
+
+### 数据与实验结果
+
+| 文件 | 内容 |
+|---|---|
+| [data/08_autodiff/](data/08_autodiff/) | `*_input.npz` 保存特征与样本 ID，`*_targets.npz` 保存标签与对应 ID。前缀为 train、dev 或 test。 |
+| [operator_case.npz](data/08_autodiff/operator_case.npz) | 批量矩阵乘法的输入 A、B 和上游梯度 G。 |
+| [meta.json](data/08_autodiff/meta.json) | 数据生成种子、噪声标准差和各组样本数。 |
+| [gradients.csv](results/gradients.csv) | 不同差分步长下的坐标和方向导数误差。 |
+| [best_model.npz](results/best_model.npz) | 最佳模型的四组参数、学习率、更新步数和随机种子。 |
+| [loss.csv](results/loss.csv) | 选中学习率下每一步的训练与验证 MSE。 |
+| [loss.png](results/loss.png) | 两条损失曲线及验证误差最低的点。 |
+| [assets/images/](assets/images/) | 教程插图目录。 |
+
+## 实现范围与参考
 
 引擎参考了 [micrograd](https://github.com/karpathy/micrograd) 的计算图设计，使用 NumPy 的 float64 数组支持张量运算。反向传播从标量损失开始，批量矩阵乘法要求两个输入至少为二维。
