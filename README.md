@@ -8,7 +8,7 @@
 
 ## 一次参数更新
 
-在仓库根目录运行 `python -m pip install -r requirements.txt` 安装依赖。下面用全部 360 个训练样本做一次梯度下降。
+下面用全部 360 个训练样本做一次梯度下降。运行示例只需 NumPy，可用 `python -m pip install numpy` 安装。
 
 ```python
 from engine import Tensor
@@ -43,7 +43,7 @@ for p in (W, b, V, c):
 
 ## 复现实验
 
-在仓库根目录运行以下命令。完整检验和训练会覆盖 `results/` 中的对应文件。
+完整训练还需要 Matplotlib 绘制损失曲线。可用 `python -m pip install numpy matplotlib` 安装依赖，然后在仓库根目录运行以下命令。完整检验和训练会覆盖 `results/` 中的对应文件。
 
 | 命令 | 内容与输出 |
 |---|---|
@@ -62,7 +62,6 @@ for p in (W, b, V, c):
 | **[train.py](train.py)** | 读取数据，训练两层网络，按验证误差选择最佳参数，保存模型并计算测试 RMSE。 |
 | [checks.py](checks.py) | 检查共享节点和批量矩阵乘法，用中心差分核对网络参数梯度。 |
 | [GPT辅助实现.md](GPT辅助实现.md) | 记录开发过程中 AI 参与的环节。 |
-| [requirements.txt](requirements.txt) | 列出复现实验所需的依赖及版本。 |
 | [.gitignore](.gitignore) | 指定 Git 忽略的本地文件。 |
 
 ### 教学示例
@@ -90,6 +89,16 @@ for p in (W, b, V, c):
 | [loss.csv](results/loss.csv) | 选中学习率下每一步的训练与验证 MSE。 |
 | [loss.png](results/loss.png) | 两条损失曲线及验证误差最低的点。 |
 | [assets/images/](assets/images/) | 教程插图目录。 |
+
+## 实验环境
+
+以下是本次实验使用的设备和软件版本，供复现时参考。无需安装完全相同的版本。
+
+- 硬件：Intel Core i9-12900H，16 GB 内存，NVIDIA GeForce RTX 3060 Laptop GPU
+- 系统：Windows 11
+- 软件：Python 3.13.9、NumPy 2.5.5、Matplotlib 3.11.2
+
+训练在 CPU 上运行，无需独立显卡。
 
 ## 实现范围与参考
 
